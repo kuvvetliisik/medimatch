@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="MediMatch ilaç arama, muadil ve etkileşim sorgulama sistemi" />
+    <title>MediMatch · İlaç Sorgulama</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MediMatch ana sayfa">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span>
+        </span>
+        <span>
+          <strong>MediMatch</strong>
+          <small>İlaç Sorgulama Sistemi</small>
+        </span>
+      </a>
+      <nav class="top-actions" aria-label="Üst menü">
+        <span class="status-chip" id="system-status">
+          <i></i><span>Sistem kontrol ediliyor</span>
+        </span>
+        <a class="ghost-link" href="/docs" target="_blank" rel="noreferrer">API Dokümanı</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">HIZLI · GÜVENİLİR · ANLAŞILIR</span>
+          <h1>İlaç bilgisine<br /><em>saniyeler içinde</em> ulaşın.</h1>
+          <p>İlaçları isim, etkin madde veya ATC koduyla arayın; muadilleri ve ilaç etkileşimlerini tek ekrandan inceleyin.</p>
+        </div>
+
+        <form class="search-panel" id="search-form">
+          <label class="main-search">
+            <span class="field-label">İlaç ara</span>
+            <span class="input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg>
+              <input id="search-query" name="q" type="search" placeholder="Örn. Parasetamol, Aspirin…" autocomplete="off" />
+            </span>
+          </label>
+          <div class="filter-row">
+            <label>
+              <span class="field-label">ATC kodu</span>
+              <input id="atc-code" name="atc_code" placeholder="Örn. N02" />
+            </label>
+            <label>
+              <span class="field-label">Etkin madde</span>
+              <input id="active-ingredient" name="active_ingredient" placeholder="Örn. Parasetamol" />
+            </label>
+            <button class="primary-button" type="submit">
+              <span>Ara</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="workspace">
+        <div class="results-column">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">İLAÇ VERİTABANI</span>
+              <h2>Arama sonuçları</h2>
+            </div>
+            <span class="result-count" id="result-count">Yükleniyor…</span>
+          </div>
+          <div class="notice error-notice" id="search-error" role="alert" hidden></div>
+          <div class="drug-list" id="drug-list" aria-live="polite">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </div>
+        </div>
+
+        <aside class="interaction-card">
+          <div class="aside-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6v4l3.5 3.5a6 6 0 1 1-13 0L9 7V3Zm0 9h6"/></svg>
+          </div>
+          <span class="section-kicker">GÜVENLİ KULLANIM</span>
+          <h2>İlaç etkileşimi kontrolü</h2>
+          <p>İki ilacın birlikte kullanımında bilinen bir etkileşim olup olmadığını kontrol edin.</p>
+          <form id="interaction-form">
+            <label>
+              <span class="field-label">Birinci ilaç</span>
+              <input id="drug-a" required placeholder="Örn. Warfarin" />
+            </label>
+            <div class="connector"><span></span><b>+</b><span></span></div>
+            <label>
+              <span class="field-label">İkinci ilaç</span>
+              <input id="drug-b" required placeholder="Örn. Aspirin" />
+            </label>
+            <button class="secondary-button" type="submit">Etkileşimi kontrol et</button>
+          </form>
+          <div id="interaction-result" class="interaction-result" hidden aria-live="polite"></div>
+        </aside>
+      </section>
+
+      <section class="disclaimer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.7 2.6 17a2 2 0 0 0 1.73 3h15.36a2 2 0 0 0 1.73-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg>
+        <p><strong>Tıbbi bilgilendirme:</strong> MediMatch yalnızca bilgilendirme amaçlıdır. Tanı, tedavi veya ilaç değişikliği için mutlaka doktorunuza ya da eczacınıza danışın.</p>
+      </section>
+    </main>
+
+    <dialog id="equivalent-dialog">
+      <div class="dialog-head">
+        <div>
+          <span class="section-kicker">BENZER İLAÇLAR</span>
+          <h2 id="dialog-title">Muadil sonuçları</h2>
+        </div>
+        <button class="close-button" id="dialog-close" type="button" aria-label="Pencereyi kapat">×</button>
+      </div>
+      <div id="equivalent-list" class="equivalent-list"></div>
+    </dialog>
+
+    <footer>
+      <span>© 2026 MediMatch</span>
+      <span>MongoDB · Elasticsearch · FastAPI</span>
+    </footer>
+  </body>
+</html>

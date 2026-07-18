@@ -1,0 +1,2 @@
+{"attributes":{"name":"MediMatch İlaçlar","title":"medimatch-drugs","timeFieldName":""},"coreMigrationVersion":"8.8.0","id":"medimatch-drugs","managed":false,"references":[],"type":"index-pattern","typeMigrationVersion":"8.0.0"}
+{"attributes":{"name":"MediMatch Etkileşimler","title":"medimatch-interactions","timeFieldName":""},"coreMigrationVersion":"8.8.0","id":"medimatch-interactions","managed":false,"references":[],"type":"index-pattern","typeMigrationVersion":"8.0.0"}

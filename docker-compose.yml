@@ -1,0 +1,113 @@
+name: medimatch
+
+services:
+  api:
+    build: .
+    image: medimatch-api:latest
+    environment:
+      APP_NAME: ${APP_NAME:-MediMatch}
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-medimatch}
+      ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-http://elasticsearch:9200}
+      ELASTICSEARCH_DRUG_INDEX: ${ELASTICSEARCH_DRUG_INDEX:-medimatch-drugs}
+      ELASTICSEARCH_INTERACTION_INDEX: ${ELASTICSEARCH_INTERACTION_INDEX:-medimatch-interactions}
+      ELASTICSEARCH_VERIFY_CERTS: ${ELASTICSEARCH_VERIFY_CERTS:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    ports:
+      - "8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7.0.16
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.1
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elastic-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.1
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      XPACK_SECURITY_ENABLED: "false"
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+
+  kibana-setup:
+    image: curlimages/curl:8.11.1
+    volumes:
+      - ./kibana:/kibana:ro
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        curl --fail --silent --show-error
+        -H 'kbn-xsrf: setup'
+        -F file=@/kibana/medimatch.ndjson
+        'http://kibana:5601/api/saved_objects/_import?overwrite=true'
+    depends_on:
+      kibana:
+        condition: service_healthy
+    restart: "no"
+
+  importer:
+    image: medimatch-api:latest
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-medimatch}
+      ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-http://elasticsearch:9200}
+      ELASTICSEARCH_DRUG_INDEX: ${ELASTICSEARCH_DRUG_INDEX:-medimatch-drugs}
+      ELASTICSEARCH_INTERACTION_INDEX: ${ELASTICSEARCH_INTERACTION_INDEX:-medimatch-interactions}
+      ELASTICSEARCH_VERIFY_CERTS: ${ELASTICSEARCH_VERIFY_CERTS:-false}
+    profiles: ["tools"]
+    volumes:
+      - ./data:/data:ro
+    entrypoint: ["python", "-m", "app.etl.import_data"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  elastic-data:

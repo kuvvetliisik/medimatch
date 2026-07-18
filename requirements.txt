@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+motor==3.6.0
+pymongo==4.9.2
+elasticsearch[async]==8.15.1
+pandas==2.2.3
+openpyxl==3.1.5
+python-multipart==0.0.20
+
